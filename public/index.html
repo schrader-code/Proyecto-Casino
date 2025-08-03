@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Casino Login</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 50px;
+    }
+
+    h1, h2 {
+      color: gold;
+    }
+
+    input {
+      padding: 10px;
+      margin: 10px;
+      width: 200px;
+      font-size: 1rem;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      background-color: crimson;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: darkred;
+    }
+
+    hr {
+      margin: 3rem auto;
+      width: 60%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🔐 LOGIN FORM -->
+  <h1>🎰 Casino Login</h1>
+  <form id="loginForm">
+    <input type="text" id="username" placeholder="Username" required /><br>
+    <input type="password" id="password" placeholder="Password" required /><br>
+    <button type="submit">Login</button>
+  </form>
+  <p id="message"></p>
+
+  <!-- 📝 REGISTER FORM -->
+  <hr>
+  <h2>Create a New Account</h2>
+  <form id="registerForm">
+    <input type="text" id="regUsername" placeholder="New username" required /><br>
+    <input type="password" id="regPassword" placeholder="New password" required /><br>
+    <button type="submit">Register</button>
+  </form>
+  <p id="registerMsg"></p>
+
+  <!-- ⚙️ SCRIPT SECTION -->
+  <script>
+    // 🔐 LOGIN SCRIPT
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      const res = await fetch('http://localhost:3000/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        msg.innerText = `✅ Welcome, ${data.user.name}!`;
+
+        localStorage.setItem('user', JSON.stringify(data.user)); // Save user info
+
+        // Redirect
+        if (data.user.user_type === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'menu.html';
+        }
+      } else {
+        msg.innerText = data.error || '❌ Login failed';
+      }
+    });
+
+    // 📝 REGISTER SCRIPT
+    const regForm = document.getElementById('registerForm');
+    const regMsg = document.getElementById('registerMsg');
+
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('regUsername').value;
+      const password = document.getElementById('regPassword').value;
+
+      const res = await fetch('http://localhost:3000/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        regMsg.innerText = '✅ Account created! You can now log in.';
+      } else {
+        regMsg.innerText = data.error || '❌ Registration failed.';
+      }
+    });
+  </script>
+</body>
+</html>

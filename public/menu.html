@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Casino Menu</title>
+  <style>
+    body {
+      background-color: #111;
+      color: white;
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      padding-top: 50px;
+    }
+
+    h1 {
+      color: gold;
+      font-size: 2.5rem;
+    }
+
+    #balance {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    input {
+      width: 100px;
+    }
+
+    button {
+      background-color: crimson;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: darkred;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎰 Welcome to the Casino</h1>
+  <p id="balance">Balance: $...</p>
+
+  <!-- 💵 Add Balance -->
+  <div>
+    <input type="number" id="addAmount" placeholder="Amount" />
+    <button onclick="addBalance()">Add Balance</button>
+  </div>
+
+  <!-- 🎯 Game Selection -->
+  <div>
+    <button onclick="window.location.href='roulette.html'">Play Roulette</button>
+    <button onclick="window.location.href='blackjack.html'">Play Blackjack</button>
+  </div>
+
+  <!-- 👋 Logout -->
+  <div style="margin-top: 30px;">
+    <button onclick="logout()" style="background-color: gray;">Logout</button>
+  </div>
+
+  <script>
+    // 👤 Load user from localStorage
+    const user = JSON.parse(localStorage.getItem('user'));
+    console.log('Loaded user from localStorage:', user);
+
+    const balanceElement = document.getElementById('balance');
+
+    if (!user) {
+        console.log('No user found. Redirecting...');
+        window.location.href = 'index.html';
+    } else {
+        const balanceNum = Number(user.balance);
+        console.log('Balance:', balanceNum);
+        balanceElement.innerText = `Balance: $${balanceNum.toFixed(2)}`;
+    }
+
+    // 💰 Add balance
+    async function addBalance() {
+      const amount = parseFloat(document.getElementById('addAmount').value);
+      if (isNaN(amount) || amount <= 0) return alert('Enter a valid amount');
+
+      const res = await fetch(`http://localhost:3000/user/${user.id}/balance`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount })
+      });
+
+      const data = await res.json();
+      user.balance = data.newBalance;
+      localStorage.setItem('user', JSON.stringify(user));
+      balanceElement.innerText = `Balance: $${Number(user.balance).toFixed(2)}`;
+
+    }
+
+    // 🔓 Logout function
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = 'index.html';
+    }
+  </script>
+
+</body>
+</html>

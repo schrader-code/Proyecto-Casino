@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roulette Game</title>
+  <style>
+    body {
+      background-color: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    h1 {
+      color: gold;
+      margin-top: 20px;
+    }
+    #wheelContainer {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin: 30px auto;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid white;
+      transform: rotate(0deg);
+      transition: transform 5s ease-out;
+    }
+    .arrow {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 25px solid yellow;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 1.2rem;
+    }
+    select, input, button {
+      padding: 10px;
+      font-size: 1rem;
+      margin: 5px;
+      border-radius: 5px;
+    }
+    button {
+      background-color: crimson;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: darkred;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎰 Roulette Game</h1>
+  <div>Balance: $<span id="balance">100.00</span></div>
+
+  <div id="wheelContainer">
+    <canvas id="wheel" width="300" height="300"></canvas>
+    <div class="arrow"></div>
+  </div>
+
+  <select id="color">
+    <option value="red">Red 🔴</option>
+    <option value="black">Black ⚫</option>
+    <option value="green">Green 🟢</option>
+  </select>
+  <input type="number" id="amount" placeholder="Bet amount" min="1">
+  <button onclick="spin()">Spin</button>
+
+  <div id="result"></div>
+
+  <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+
+    const segments = [
+      { color: "green", label: "GREEN", angle: 7.2 },   // 2%
+      { color: "red", label: "RED", angle: 176.4 },     // 49%
+      { color: "black", label: "BLACK", angle: 176.4 }  // 49%
+    ];
+
+    function drawWheel(rotation = 0) {
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      let start = 0;
+      for (let seg of segments) {
+        const end = start + (seg.angle * Math.PI / 180);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, size / 2, start, end);
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        start = end;
+      }
+      ctx.restore();
+    }
+
+    drawWheel();
+
+    let balance = 100;
+    let totalRotation = 0;
+
+    function spin() {
+      const bet = parseFloat(document.getElementById("amount").value);
+      const chosenColor = document.getElementById("color").value;
+      const resultText = document.getElementById("result");
+
+      if (isNaN(bet) || bet <= 0 || bet > balance) {
+        resultText.innerHTML = '<span style="color:red">❌ Invalid bet.</span>';
+        return;
+      }
+
+      const spinAngle = Math.floor(Math.random() * 720) + 1440;
+      totalRotation += spinAngle;
+      canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+      setTimeout(() => {
+        const normalized = (360 - (totalRotation % 360)) % 360;  // compensate for downward arrow
+        let currentAngle = 0;
+        let resultColor = null;
+
+        for (let seg of segments) {
+          const segAngle = seg.angle;
+          const endAngle = currentAngle + segAngle;
+          if (normalized >= currentAngle && normalized < endAngle) {
+            resultColor = seg.color;
+            break;
+          }
+          currentAngle += segAngle;
+        }
+
+        const win = resultColor === chosenColor;
+        if (win) {
+          const payout = resultColor === 'green' ? bet * 14 : bet * 2;
+          balance += payout;
+          resultText.innerHTML = `<span style="color:lime">✅ You won! It landed on ${resultColor.toUpperCase()}.</span>`;
+        } else {
+          balance -= bet;
+          resultText.innerHTML = `<span style="color:red">❌ You lost! It landed on ${resultColor.toUpperCase()}.</span>`;
+        }
+
+        document.getElementById("balance").textContent = balance.toFixed(2);
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
